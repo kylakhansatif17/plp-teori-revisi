@@ -1,0 +1,33 @@
+// dsl/grammar.lark -- DSL pemeriksa tipe numerik (int / float)
+// Dasar: grammar kelompok (CHECK FUNCTION / CHECK CALL), ditambah operator_rule.
+// Padanan EBNF ada di README.md (Langkah 1).
+
+start: check_statement+
+
+check_statement: function_check
+               | call_check
+
+function_check: "CHECK" "FUNCTION" NAME func_requirement+ "END"
+call_check:     "CHECK" "CALL" NAME call_requirement+ "END"
+
+func_requirement: param_rule
+                | variable_rule
+                | return_rule
+                | operator_rule
+
+call_requirement: arg_rule
+
+param_rule:    "PARAM" NAME "TYPE" NUMTYPE
+variable_rule: "VARIABLE" NAME "TYPE" NUMTYPE
+return_rule:   "RETURN" "TYPE" NUMTYPE
+operator_rule: "REQUIRE" "NUMERIC" "OPERANDS"
+arg_rule:      "ARG" NUMBER "TYPE" NUMTYPE
+
+NUMTYPE: "int" | "float"
+NAME: /[a-zA-Z_][a-zA-Z0-9_]*(\.[a-zA-Z_][a-zA-Z0-9_]*)?/
+NUMBER: /[0-9]+/
+
+COMMENT: /#[^\n]*/
+%import common.WS
+%ignore WS
+%ignore COMMENT
